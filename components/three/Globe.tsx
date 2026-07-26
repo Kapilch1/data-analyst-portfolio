@@ -7,6 +7,7 @@ import * as THREE from "three";
 function latLongToVector3(lat: number, lon: number, radius: number) {
   const phi = (90 - lat) * (Math.PI / 180);
   const theta = (lon + 180) * (Math.PI / 180);
+
   return new THREE.Vector3(
     -radius * Math.sin(phi) * Math.cos(theta),
     radius * Math.cos(phi),
@@ -15,12 +16,12 @@ function latLongToVector3(lat: number, lon: number, radius: number) {
 }
 
 const NODES = [
-  { lat: 40.7, lon: -74 }, // NYC
-  { lat: 51.5, lon: -0.1 }, // London
-  { lat: 35.7, lon: 139.7 }, // Tokyo
-  { lat: -33.9, lon: 151.2 }, // Sydney
-  { lat: 28.6, lon: 77.2 }, // Delhi
-  { lat: -23.5, lon: -46.6 }, // Sao Paulo
+  { lat: 40.7, lon: -74 },
+  { lat: 51.5, lon: -0.1 },
+  { lat: 35.7, lon: 139.7 },
+  { lat: -33.9, lon: 151.2 },
+  { lat: 28.6, lon: 77.2 },
+  { lat: -23.5, lon: -46.6 },
 ];
 
 export default function Globe() {
@@ -34,18 +35,22 @@ export default function Globe() {
 
   const arcs = useMemo(() => {
     const curves: THREE.Vector3[][] = [];
+
     for (let i = 0; i < nodePositions.length; i++) {
       const start = nodePositions[i];
       const end = nodePositions[(i + 2) % nodePositions.length];
+
       const mid = start
         .clone()
         .add(end)
         .multiplyScalar(0.5)
         .normalize()
         .multiplyScalar(radius * 1.35);
+
       const curve = new THREE.QuadraticBezierCurve3(start, mid, end);
       curves.push(curve.getPoints(32));
     }
+
     return curves;
   }, [nodePositions]);
 
@@ -69,7 +74,11 @@ export default function Globe() {
 
       <mesh>
         <sphereGeometry args={[radius * 0.985, 32, 32]} />
-        <meshBasicMaterial color="#05060A" transparent opacity={0.6} />
+        <meshBasicMaterial
+          color="#05060A"
+          transparent
+          opacity={0.6}
+        />
       </mesh>
 
       {nodePositions.map((pos, i) => (
@@ -84,12 +93,20 @@ export default function Globe() {
           <bufferGeometry>
             <bufferAttribute
               attach="attributes-position"
-              count={points.length}
-              array={new Float32Array(points.flatMap((p) => [p.x, p.y, p.z]))}
-              itemSize={3}
+              args={[
+                new Float32Array(
+                  points.flatMap((p) => [p.x, p.y, p.z])
+                ),
+                3,
+              ]}
             />
           </bufferGeometry>
-          <lineBasicMaterial color="#A855F7" transparent opacity={0.55} />
+
+          <lineBasicMaterial
+            color="#A855F7"
+            transparent
+            opacity={0.55}
+          />
         </line>
       ))}
     </group>
