@@ -21,6 +21,7 @@ export default function DataNetwork({ count = 24 }: { count?: number }) {
 
   const connections = useMemo(() => {
     const lines: [THREE.Vector3, THREE.Vector3][] = [];
+
     for (let i = 0; i < nodes.length; i++) {
       for (let j = i + 1; j < nodes.length; j++) {
         if (nodes[i].position.distanceTo(nodes[j].position) < 2.2) {
@@ -28,16 +29,20 @@ export default function DataNetwork({ count = 24 }: { count?: number }) {
         }
       }
     }
+
     return lines;
   }, [nodes]);
 
   useFrame((state) => {
     if (!groupRef.current) return;
+
     groupRef.current.children.forEach((child, i) => {
       const node = nodes[i];
+
       if (node) {
         child.position.y =
-          node.position.y + Math.sin(state.clock.elapsedTime * node.speed + node.offset) * 0.15;
+          node.position.y +
+          Math.sin(state.clock.elapsedTime * node.speed + node.offset) * 0.15;
       }
     });
   });
@@ -52,17 +57,31 @@ export default function DataNetwork({ count = 24 }: { count?: number }) {
           </mesh>
         ))}
       </group>
+
       {connections.map(([a, b], i) => (
         <line key={i}>
           <bufferGeometry>
             <bufferAttribute
               attach="attributes-position"
-              count={2}
-              array={new Float32Array([a.x, a.y, a.z, b.x, b.y, b.z])}
-              itemSize={3}
+              args={[
+                new Float32Array([
+                  a.x,
+                  a.y,
+                  a.z,
+                  b.x,
+                  b.y,
+                  b.z,
+                ]),
+                3,
+              ]}
             />
           </bufferGeometry>
-          <lineBasicMaterial color="#4F8CFF" transparent opacity={0.15} />
+
+          <lineBasicMaterial
+            color="#4F8CFF"
+            transparent
+            opacity={0.15}
+          />
         </line>
       ))}
     </group>
